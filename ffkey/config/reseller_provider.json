@@ -1,0 +1,7 @@
+{
+    "master_key": "a7f3e8b2c9d1f4a6b8c2d5e9f1a3b6c8",
+    "auto_threshold": "500",
+    "discount_pct": "10",
+    "endpoint_path": "reseller_api.php",
+    "enabled": "1"
+}
