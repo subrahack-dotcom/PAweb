@@ -20,15 +20,11 @@ RewriteEngine On
 #  SSL / HTTPS ENFORCEMENT  (fixes "Connection is not fully secure")
 # ============================================================
 
-# A. Force HTTPS — redirect every http:// request to https:// (301 permanent).
-#    Works behind Cloudflare / LiteSpeed / nginx proxies that send
-#    X-Forwarded-Proto. The first RewriteCond handles standard Apache;
-#    the second handles reverse-proxy environments.
-# Behind Railway's proxy, Apache may receive HTTP even when the visitor uses HTTPS.
-# Redirect only when neither Apache nor the trusted proxy reports HTTPS.
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,QSA]
+# A. HTTPS is terminated by Railway's public proxy/edge.
+# Do not force HTTPS from Apache here: Apache receives an internal HTTP
+# connection and HTTP_HOST may contain the container target port (8080).
+# Building an absolute redirect from HTTP_HOST can expose :8080 to browsers.
+# Railway's public domain already provides HTTPS.
 
 # B. Send HSTS header — tells browsers to ONLY use HTTPS for this site for
 #    the next year (incl. subdomains) and to allow preload-list submission.
