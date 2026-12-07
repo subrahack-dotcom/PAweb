@@ -9,5 +9,5 @@
  *  visitors land directly on the Free Fire Key Store.
  * ============================================================
  */
-header('Location: keys.php', true, 301);
+require __DIR__ . '/keys.php';
 exit();

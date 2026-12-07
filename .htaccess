@@ -38,7 +38,9 @@ RewriteEngine On
 
 # Root URL (/) -> redirect to the public key store (keys.php / /keys)
 # When user opens keysmaster.shop, keys.php (Free Fire Key Store) loads directly.
-RewriteRule ^$ /keys [R=301,L]
+# Serve keys.php directly at / via DirectoryIndex; avoid external redirects
+# because Apache sees Railway's internal Host header/port behind the proxy.
+
 
 # 1. Redirect /page.php to /page (External Redirect, 301) — root level only
 #    Keeps clean canonical URLs for SEO (no .php in search results)
@@ -51,10 +53,9 @@ RewriteRule ^$ /keys [R=301,L]
 #    also be excluded. We skip the redirect for:
 #      - POST requests (webhooks & API calls are always POST)
 #      - The /api/ path prefix (all AJAX endpoints live there)
-RewriteCond %{REQUEST_METHOD} !^(POST)$ [NC]
-RewriteCond %{REQUEST_URI} !^/api/ [NC]
-RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/([^.]+)\.php [NC]
-RewriteRule ^ /%1 [R=301,L,QSA]
+# Do not externally redirect .php URLs to clean URLs here.
+# Railway terminates HTTPS and Apache may generate redirects containing :8080.
+# Clean URLs below are still served internally; direct .php URLs remain available.
 
 # 2. Map clean URL /page to /page.php at root if file exists
 #    Also exclude the /api/ directory (its endpoints use .php directly).
@@ -64,7 +65,7 @@ RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^.]+)$ $1.php [NC,L,QSA]
 
 # 3. /store alias -> /keys (Free Fire Key Store)
-RewriteRule ^store/?$ /keys [R=301,L]
+RewriteRule ^store/?$ keys.php [END]
 
 # 4. Ensure sitemap.xml and robots.txt are served with correct content type
 <FilesMatch "^(sitemap\.xml)$">
